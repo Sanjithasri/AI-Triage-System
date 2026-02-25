@@ -1,0 +1,5 @@
+patient_id,age,sys_bp,dia_bp,spo2,temperature,heart_rate,resp_rate,diabetes,hypertension
+P001,65,170,110,88,39.2,128,32,1,1
+P002,30,118,78,97,36.8,76,16,0,0
+P003,52,145,95,92,38.1,110,24,1,1
+P004,75,90,60,85,40.1,140,35,0,1
