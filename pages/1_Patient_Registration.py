@@ -1,20 +1,33 @@
 import streamlit as st
 
-st.header("🧍 Patient Registration")
+st.set_page_config(page_title="Patient Registration", layout="wide")
 
-name = st.text_input("Patient Name")
-phone = st.text_input("Phone Number", max_chars=10)
+st.title("📝 Patient Registration")
 
+# ----------------------------
+# Input Fields
+# ----------------------------
+patient_name = st.text_input("Patient Name")
+patient_id = st.text_input("Patient ID")
+age = st.number_input("Age", min_value=1, max_value=120)
+gender = st.selectbox("Gender", ["Male", "Female", "Other"])
+phone = st.text_input("Phone Number")
+
+# ----------------------------
+# Register Button
+# ----------------------------
 if st.button("Register Patient"):
-    if name.strip() == "":
-        st.warning("Name is required")
-    elif not phone.isdigit() or len(phone) != 10:
-        st.warning("Enter a valid 10-digit phone number")
-    else:
-        st.session_state.current_patient = {
-            "patient_id": len(st.session_state.get("triage_queue", [])) + 1,
-            "name": name,
-            "phone": phone
-        }
 
-        st.success(f"Patient {name} registered successfully")
+    if not patient_name or not patient_id or not phone:
+        st.error("Please fill all required fields.")
+    else:
+        # Store in session state
+        st.session_state.patient_name = patient_name
+        st.session_state.patient_id = patient_id
+        st.session_state.patient_age = age
+        st.session_state.patient_gender = gender
+        st.session_state.patient_phone = phone
+
+        st.success("✅ Patient Registered Successfully")
+
+        st.switch_page("pages/2_Vitals_Analysis.py")

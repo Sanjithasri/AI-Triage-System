@@ -1,30 +1,17 @@
-import streamlit as st
-from backend.sms_service import send_sms
+from twilio.rest import Client
 
-st.title("👩‍⚕️ Nurse Approval Panel")
-
-if "current_patient" not in st.session_state:
-    st.error("No patient found")
-    st.stop()
-
-p = st.session_state.current_patient
-
-st.info(f"Patient: {p['name']}")
-st.info(f"Token Number: {p['token']}")
-st.info(f"Condition: {p['condition']}")
-st.info(f"Severity Score: {p['severity']}")
-
-if st.button("Approve Patient"):
-    st.success("Patient Approved")
-
+def send_sms(phone, message):
     try:
-        send_sms(
-            p["phone"],
-            f"Doctor visit confirmed. Token: {p['token']}"
-        )
-        st.success("SMS sent")
-    except:
-        st.info("Demo mode: SMS not sent")
+        client = Client(ACCOUNT_SID, AUTH_TOKEN)
 
-if st.button("Back to Registration"):
-    st.switch_page("pages/1_Patient_Registration.py")
+        sms = client.messages.create(
+            body=message,
+            from_=TWILIO_NUMBER,
+            to=phone
+        )
+
+        return sms.sid   # return real SID
+
+    except Exception as e:
+        print("SMS sending failed:", e)
+        return None
