@@ -1,0 +1,4 @@
+heart_rate,systolic_bp,spo2,temperature,risk_label
+72,120,98,36.6,0
+95,100,94,37.8,1
+115,85,89,39.2,2
