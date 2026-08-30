@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Zenith AI - Patient Triage & Wearable Caregiver Suite</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        slate: { 900: '#0F172A', 800: '#1E293B', 700: '#334155' },
+                        sky: { 500: '#0EA5E9' },
+                        emerald: { 500: '#10B981' },
+                        amber: { 500: '#F59E0B' },
+                        rose: { 500: '#EF4444' }
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body class="bg-slate-900 text-slate-50 font-sans min-h-screen flex flex-col">
+
+    <!-- Top Navigation Bar -->
+    <header class="bg-slate-800 border-b border-slate-700 sticky top-0 z-50 px-6 py-4 flex items-center justify-between shadow-lg">
+        <div class="flex items-center gap-3">
+            <div class="bg-sky-500/20 p-2 rounded-lg border border-sky-500/40">
+                <i data-lucide="activity" class="text-sky-500 w-6 h-6"></i>
+            </div>
+            <div>
+                <h1 class="text-xl font-bold text-white tracking-wide">Zenith AI Medical Suite</h1>
+                <p class="text-xs text-slate-400">Clinical Triage & Real-Time Wearable Geofencing</p>
+            </div>
+        </div>
+        <div class="flex items-center gap-4">
+            <button onclick="loadDemoData()" class="bg-sky-500 hover:bg-sky-600 text-white px-4 py-2 rounded-lg font-semibold text-sm flex items-center gap-2 transition">
+                <i data-lucide="zap" class="w-4 h-4"></i> Load Demo Data
+            </button>
+            <span class="bg-emerald-500/10 text-emerald-400 border border-emerald-500/30 px-3 py-1 rounded-full text-xs font-semibold flex items-center gap-1.5">
+                <span class="w-2 h-2 rounded-full bg-emerald-500 animate-ping"></span> Live Server Active
+            </span>
+        </div>
+    </header>
+
+    <!-- Main Workspace Container -->
+    <div class="flex-1 flex overflow-hidden">
+
+        <!-- Sidebar Menu -->
+        <aside class="w-64 bg-slate-800/80 border-r border-slate-700 p-4 flex flex-col gap-2">
+            <button onclick="switchTab('dashboard')" id="nav-dashboard" class="nav-btn bg-sky-500 text-white flex items-center gap-3 px-4 py-3 rounded-xl font-medium text-sm transition">
+                <i data-lucide="layout-dashboard" class="w-5 h-5"></i> Dashboard Home
+            </button>
+            <button onclick="switchTab('registration')" id="nav-registration" class="nav-btn text-slate-300 hover:bg-slate-700/50 flex items-center gap-3 px-4 py-3 rounded-xl font-medium text-sm transition">
+                <i data-lucide="user-plus" class="w-5 h-5"></i> 1. Patient Registration
+            </button>
+            <button onclick="switchTab('vitals')" id="nav-vitals" class="nav-btn text-slate-300 hover:bg-slate-700/50 flex items-center gap-3 px-4 py-3 rounded-xl font-medium text-sm transition">
+                <i data-lucide="heart-pulse" class="w-5 h-5"></i> 2. AI Vitals Analysis
+            </button>
+            <button onclick="switchTab('wearable')" id="nav-wearable" class="nav-btn text-slate-300 hover:bg-slate-700/50 flex items-center gap-3 px-4 py-3 rounded-xl font-medium text-sm transition">
+                <i data-lucide="navigation" class="w-5 h-5"></i> 3. Caregiver Wearable
+            </button>
+            <button onclick="switchTab('nurse')" id="nav-nurse" class="nav-btn text-slate-300 hover:bg-slate-700/50 flex items-center gap-3 px-4 py-3 rounded-xl font-medium text-sm transition">
+                <i data-lucide="stethoscope" class="w-5 h-5"></i> 4. Nurse Approval Queue
+            </button>
+            <button onclick="switchTab('analytics')" id="nav-analytics" class="nav-btn text-slate-300 hover:bg-slate-700/50 flex items-center gap-3 px-4 py-3 rounded-xl font-medium text-sm transition">
+                <i data-lucide="bar-chart-3" class="w-5 h-5"></i> 5. Clinical Analytics
+            </button>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="flex-1 p-6 overflow-y-auto">
+
+            <!-- TAB 1: DASHBOARD HOME -->
+            <section id="tab-dashboard" class="tab-content block space-y-6">
+                <!-- Metrics -->
+                <div class="grid grid-cols-1 md:grid-cols-4 gap-6">
+                    <div class="bg-slate-800 border border-slate-700 p-5 rounded-2xl">
+                        <p class="text-sm text-slate-400 font-medium">Registered Patients</p>
+                        <h3 class="text-3xl font-bold text-sky-400 mt-1" id="kpi-registered">4</h3>
+                    </div>
+                    <div class="bg-slate-800 border border-slate-700 p-5 rounded-2xl">
+                        <p class="text-sm text-slate-400 font-medium">Active Queue Cases</p>
+                        <h3 class="text-3xl font-bold text-sky-400 mt-1" id="kpi-queue">3</h3>
+                    </div>
+                    <div class="bg-slate-800 border border-slate-700 p-5 rounded-2xl">
+                        <p class="text-sm text-slate-400 font-medium">Critical Patients</p>
+                        <h3 class="text-3xl font-bold text-rose-500 mt-1" id="kpi-critical">1</h3>
+                    </div>
+                    <div class="bg-slate-800 border border-slate-700 p-5 rounded-2xl">
+                        <p class="text-sm text-slate-400 font-medium">Caregiver Wearable</p>
+                        <h3 class="text-3xl font-bold text-emerald-400 mt-1" id="kpi-wearable">SAFE</h3>
+                        <p class="text-xs text-slate-400 mt-1">Battery 82%</p>
+                    </div>
+                </div>
+
+                <!-- Workflow Cards -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div class="bg-slate-800 border border-slate-700 p-6 rounded-2xl space-y-3">
+                        <div class="flex items-center gap-3">
+                            <div class="p-2.5 bg-sky-500/20 text-sky-400 rounded-xl"><i data-lucide="user-plus"></i></div>
+                            <h3 class="text-lg font-semibold">1. Patient Registration</h3>
+                        </div>
+                        <p class="text-slate-400 text-sm">Register patient intake info, emergency contacts, chief complaints, and medical history.</p>
+                        <button onclick="switchTab('registration')" class="text-sky-400 hover:text-sky-300 font-semibold text-sm flex items-center gap-1">Open Module &rarr;</button>
+                    </div>
+
+                    <div class="bg-slate-800 border border-slate-700 p-6 rounded-2xl space-y-3">
+                        <div class="flex items-center gap-3">
+                            <div class="p-2.5 bg-emerald-500/20 text-emerald-400 rounded-xl"><i data-lucide="heart-pulse"></i></div>
+                            <h3 class="text-lg font-semibold">2. AI Vitals Analysis</h3>
+                        </div>
+                        <p class="text-slate-400 text-sm">Input or stream live IoT vitals. Calculate risk scores and auto-categorize risk levels.</p>
+                        <button onclick="switchTab('vitals')" class="text-sky-400 hover:text-sky-300 font-semibold text-sm flex items-center gap-1">Open Module &rarr;</button>
+                    </div>
+
+                    <div class="bg-slate-800 border border-slate-700 p-6 rounded-2xl space-y-3">
+                        <div class="flex items-center gap-3">
+                            <div class="p-2.5 bg-amber-500/20 text-amber-400 rounded-xl"><i data-lucide="navigation"></i></div>
+                            <h3 class="text-lg font-semibold">3. Caregiver Wearable Tracker</h3>
+                        </div>
+                        <p class="text-slate-400 text-sm">Monitor patient live GPS coordinates, geofence radius, battery level, and wandering alerts.</p>
+                        <button onclick="switchTab('wearable')" class="text-sky-400 hover:text-sky-300 font-semibold text-sm flex items-center gap-1">Open Module &rarr;</button>
+                    </div>
+
+                    <div class="bg-slate-800 border border-slate-700 p-6 rounded-2xl space-y-3">
+                        <div class="flex items-center gap-3">
+                            <div class="p-2.5 bg-purple-500/20 text-purple-400 rounded-xl"><i data-lucide="stethoscope"></i></div>
+                            <h3 class="text-lg font-semibold">4. Nurse Approval & SMS</h3>
+                        </div>
+                        <p class="text-slate-400 text-sm">Review prioritized emergency queue, allocate doctors, override triage, and send SMS alerts.</p>
+                        <button onclick="switchTab('nurse')" class="text-sky-400 hover:text-sky-300 font-semibold text-sm flex items-center gap-1">Open Module &rarr;</button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAB 2: PATIENT REGISTRATION -->
+            <section id="tab-registration" class="tab-content hidden space-y-6">
+                <h2 class="text-2xl font-bold">📝 Patient Intake & Registration</h2>
+                <div class="bg-slate-800 border border-slate-700 p-6 rounded-2xl space-y-4 max-w-3xl">
+                    <div class="grid grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-sm font-medium text-slate-300 mb-1">Patient Full Name</label>
+                            <input type="text" id="reg-name" value="Alex Pandian" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-3 text-slate-100">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-slate-300 mb-1">Patient ID / Medical Record No.</label>
+                            <input type="text" id="reg-id" value="P001" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-3 text-slate-100">
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-3 gap-4">
+                        <div>
+                            <label class="block text-sm font-medium text-slate-300 mb-1">Age</label>
+                            <input type="number" id="reg-age" value="68" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-3 text-slate-100">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-slate-300 mb-1">Gender</label>
+                            <select id="reg-gender" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-3 text-slate-100">
+                                <option>Male</option><option>Female</option><option>Other</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-slate-300 mb-1">Phone Number</label>
+                            <input type="text" id="reg-phone" value="+91 98765 43210" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-3 text-slate-100">
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-slate-300 mb-1">Chief Symptoms</label>
+                        <textarea id="reg-symptoms" rows="2" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-3 text-slate-100">Dizziness & Elevated BP</textarea>
+                    </div>
+                    <button onclick="registerPatient()" class="bg-sky-500 hover:bg-sky-600 text-white px-6 py-3 rounded-xl font-bold w-full">Register Patient & Proceed to Vitals &rarr;</button>
+                </div>
+            </section>
+
+            <!-- TAB 3: VITALS ANALYSIS -->
+            <section id="tab-vitals" class="tab-content hidden space-y-6">
+                <h2 class="text-2xl font-bold">🩺 AI Vitals Analysis & Risk Calculator</h2>
+                
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                    <div class="bg-slate-800 border border-slate-700 p-6 rounded-2xl space-y-4">
+                        <h3 class="font-bold text-lg border-b border-slate-700 pb-2">Input Vitals Data</h3>
+                        <div>
+                            <label class="text-xs text-slate-400">Heart Rate (bpm)</label>
+                            <input type="number" id="v-hr" value="118" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 mt-1">
+                        </div>
+                        <div>
+                            <label class="text-xs text-slate-400">SpO₂ Oxygen Saturation (%)</label>
+                            <input type="number" id="v-spo2" value="88" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 mt-1">
+                        </div>
+                        <div>
+                            <label class="text-xs text-slate-400">Systolic BP (mmHg)</label>
+                            <input type="number" id="v-bp" value="155" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 mt-1">
+                        </div>
+                        <div>
+                            <label class="text-xs text-slate-400">Body Temperature (°F)</label>
+                            <input type="number" id="v-temp" value="101.5" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 mt-1">
+                        </div>
+                        <button onclick="calculateVitalsRisk()" class="bg-sky-500 hover:bg-sky-600 text-white py-2.5 rounded-xl font-bold w-full">Run AI Risk Scoring Algorithm</button>
+                    </div>
+
+                    <div class="lg:col-span-2 bg-slate-800 border border-slate-700 p-6 rounded-2xl space-y-6">
+                        <h3 class="font-bold text-lg border-b border-slate-700 pb-2">AI Risk Assessment Results</h3>
+                        
+                        <div class="flex items-center justify-between bg-slate-900 p-4 rounded-xl border border-slate-700">
+                            <div>
+                                <p class="text-xs text-slate-400">Calculated Risk Score</p>
+                                <p class="text-4xl font-extrabold text-rose-500" id="res-score">75 / 100</p>
+                            </div>
+                            <div>
+                                <span class="bg-rose-500/20 text-rose-400 border border-rose-500/40 px-4 py-2 rounded-full font-bold text-sm" id="res-condition">CRITICAL</span>
+                            </div>
+                        </div>
+
+                        <div>
+                            <h4 class="font-semibold text-sm text-slate-300 mb-2">Clinical Risk Drivers Identified:</h4>
+                            <ul class="space-y-2 text-sm text-slate-300" id="res-drivers">
+                                <li class="flex items-center gap-2"><i data-lucide="alert-triangle" class="w-4 h-4 text-rose-500"></i> Severe Hypoxia (SpO₂ &lt; 90%) - Requires immediate O2 support</li>
+                                <li class="flex items-center gap-2"><i data-lucide="alert-triangle" class="w-4 h-4 text-amber-500"></i> Moderate Tachycardia (HR &gt; 100 bpm)</li>
+                            </ul>
+                        </div>
+
+                        <button onclick="sendToNurseQueue()" class="bg-emerald-500 hover:bg-emerald-600 text-white py-3 rounded-xl font-bold w-full flex items-center justify-center gap-2">
+                            Send Case to Nurse Approval Queue &rarr;
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAB 4: WEARABLE TRACKER -->
+            <section id="tab-wearable" class="tab-content hidden space-y-6">
+                <div class="flex items-center justify-between">
+                    <h2 class="text-2xl font-bold">📡 Caregiver AI Wearable & Geofence Tracker</h2>
+                    <span class="bg-emerald-500/10 text-emerald-400 border border-emerald-500/30 px-3 py-1 rounded-full text-xs font-semibold" id="wear-status-badge">SAFE IN GEOFENCE</span>
+                </div>
+
+                <!-- Map Canvas -->
+                <div class="bg-slate-800 border border-slate-700 p-4 rounded-2xl relative overflow-hidden">
+                    <svg width="100%" height="380" viewBox="0 0 700 380" xmlns="http://www.w3.org/2000/svg" class="rounded-xl bg-slate-900">
+                        <line x1="320" y1="0" x2="320" y2="380" stroke="#1E293B" stroke-width="24"/>
+                        <line x1="0" y1="120" x2="700" y2="140" stroke="#1E293B" stroke-width="20"/>
+                        <rect x="180" y="70" width="100" height="45" fill="#1E293B" stroke="#334155" rx="6"/>
+                        <text x="230" y="97" fill="#94A3B8" font-size="12" font-weight="bold" text-anchor="middle">SSN Admin</text>
+                        <rect x="420" y="80" width="110" height="45" fill="#1E293B" stroke="#334155" rx="6"/>
+                        <text x="475" y="107" fill="#94A3B8" font-size="12" font-weight="bold" text-anchor="middle">Central Library</text>
+                        
+                        <!-- Geofence Circle -->
+                        <circle id="map-geo-circle" cx="350" cy="190" r="90" fill="#10B981" fill-opacity="0.1" stroke="#10B981" stroke-width="2" stroke-dasharray="6,4"/>
+                        
+                        <!-- Patient Dot -->
+                        <circle id="map-patient-dot" cx="350" cy="190" r="10" fill="#10B981" class="animate-pulse"/>
+                    </svg>
+                </div>
+
+                <!-- Wandering Alert Banner -->
+                <div id="wandering-alert-box" class="hidden bg-rose-500/10 border border-rose-500/40 p-4 rounded-xl flex items-center justify-between">
+                    <div>
+                        <h4 class="text-rose-400 font-bold flex items-center gap-2"><i data-lucide="alert-octagon"></i> WANDERING ALARM ACTIVATED!</h4>
+                        <p class="text-xs text-slate-300 mt-1">Patient Alex Pandian exceeded the 150m geofence boundary at OMR Highway Junction.</p>
+                    </div>
+                    <button onclick="resolveWanderingAlert()" class="bg-emerald-500 hover:bg-emerald-600 text-white text-xs px-4 py-2 rounded-lg font-bold">Resolve & Return to Safe Zone</button>
+                </div>
+
+                <div class="flex gap-4">
+                    <button onclick="triggerWanderingSimulation()" class="bg-rose-500 hover:bg-rose-600 text-white px-4 py-2.5 rounded-xl text-sm font-bold flex items-center gap-2">
+                        <i data-lucide="alert-triangle" class="w-4 h-4"></i> Simulate Patient Wandering
+                    </button>
+                    <button onclick="resolveWanderingAlert()" class="bg-slate-700 hover:bg-slate-600 text-white px-4 py-2.5 rounded-xl text-sm font-bold">
+                        Reset Safe Position
+                    </button>
+                </div>
+            </section>
+
+            <!-- TAB 5: NURSE APPROVAL -->
+            <section id="tab-nurse" class="tab-content hidden space-y-6">
+                <h2 class="text-2xl font-bold">👩‍⚕️ Nurse Approval & Doctor Allocation Queue</h2>
+
+                <div class="bg-slate-800 border border-slate-700 rounded-2xl overflow-hidden">
+                    <table class="w-full text-left text-sm text-slate-300">
+                        <thead class="bg-slate-900 text-slate-400 border-b border-slate-700">
+                            <tr>
+                                <th class="p-4">Rank</th>
+                                <th class="p-4">Patient Name</th>
+                                <th class="p-4">Risk Score</th>
+                                <th class="p-4">Condition</th>
+                                <th class="p-4">Assigned Doctor</th>
+                                <th class="p-4">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="nurse-table-body">
+                            <tr class="border-b border-slate-700/50">
+                                <td class="p-4 font-bold text-rose-500">1</td>
+                                <td class="p-4 font-semibold text-white">Ramesh Kumar</td>
+                                <td class="p-4 font-bold text-rose-400">75 / 100</td>
+                                <td class="p-4"><span class="bg-rose-500/20 text-rose-400 px-2.5 py-1 rounded-full text-xs font-bold">CRITICAL</span></td>
+                                <td class="p-4">Dr. Rajesh Kumar (ICU)</td>
+                                <td class="p-4"><button class="bg-sky-500 text-white text-xs px-3 py-1.5 rounded-lg font-bold">Approve & SMS</button></td>
+                            </tr>
+                            <tr class="border-b border-slate-700/50">
+                                <td class="p-4 font-bold text-amber-500">2</td>
+                                <td class="p-4 font-semibold text-white">Alex Pandian</td>
+                                <td class="p-4 font-bold text-amber-400">45 / 100</td>
+                                <td class="p-4"><span class="bg-amber-500/20 text-amber-400 px-2.5 py-1 rounded-full text-xs font-bold">MODERATE</span></td>
+                                <td class="p-4">Dr. Arjun Narayanan (Emergency)</td>
+                                <td class="p-4"><button class="bg-sky-500 text-white text-xs px-3 py-1.5 rounded-lg font-bold">Approve & SMS</button></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- TAB 6: ANALYTICS -->
+            <section id="tab-analytics" class="tab-content hidden space-y-6">
+                <h2 class="text-2xl font-bold">📊 Clinical Triage Analytics & Reports</h2>
+                <div class="grid grid-cols-2 gap-6">
+                    <div class="bg-slate-800 border border-slate-700 p-6 rounded-2xl">
+                        <h3 class="font-bold text-sm text-slate-300 mb-4">Emergency Risk Distribution</h3>
+                        <div class="h-40 flex items-end gap-6 border-b border-slate-700 pb-2 px-6">
+                            <div class="w-16 bg-rose-500 h-32 rounded-t-lg text-center text-xs pt-2 font-bold">1 Critical</div>
+                            <div class="w-16 bg-amber-500 h-24 rounded-t-lg text-center text-xs pt-2 font-bold">2 Moderate</div>
+                            <div class="w-16 bg-emerald-500 h-16 rounded-t-lg text-center text-xs pt-2 font-bold">1 Stable</div>
+                        </div>
+                    </div>
+                    <div class="bg-slate-800 border border-slate-700 p-6 rounded-2xl flex flex-col justify-between">
+                        <div>
+                            <h3 class="font-bold text-sm text-slate-300 mb-2">Export Clinical Data</h3>
+                            <p class="text-xs text-slate-400">Download formatted CSV reports compatible with hospital EHR systems.</p>
+                        </div>
+                        <button onclick="alert('Clinical Report Downloaded (CSV)!')" class="bg-sky-500 hover:bg-sky-600 text-white py-3 rounded-xl font-bold text-sm">Download Clinical Triage Log (CSV)</button>
+                    </div>
+                </div>
+            </section>
+
+        </main>
+    </div>
+
+    <!-- JavaScript Logic -->
+    <script>
+        lucide.createIcons();
+
+        function switchTab(tabId) {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+            document.querySelectorAll('.nav-btn').forEach(el => {
+                el.classList.remove('bg-sky-500', 'text-white');
+                el.classList.add('text-slate-300', 'hover:bg-slate-700/50');
+            });
+
+            document.getElementById('tab-' + tabId).classList.remove('hidden');
+            const activeNav = document.getElementById('nav-' + tabId);
+            if (activeNav) {
+                activeNav.classList.remove('text-slate-300', 'hover:bg-slate-700/50');
+                activeNav.classList.add('bg-sky-500', 'text-white');
+            }
+        }
+
+        function triggerWanderingSimulation() {
+            document.getElementById('wandering-alert-box').classList.remove('hidden');
+            document.getElementById('map-patient-dot').setAttribute('cx', '520');
+            document.getElementById('map-patient-dot').setAttribute('cy', '280');
+            document.getElementById('map-patient-dot').setAttribute('fill', '#EF4444');
+            document.getElementById('wear-status-badge').textContent = 'WANDERING ALARM';
+            document.getElementById('wear-status-badge').className = 'bg-rose-500/20 text-rose-400 border border-rose-500/40 px-3 py-1 rounded-full text-xs font-semibold';
+            document.getElementById('kpi-wearable').textContent = 'WANDERING';
+            document.getElementById('kpi-wearable').className = 'text-3xl font-bold text-rose-500 mt-1';
+        }
+
+        function resolveWanderingAlert() {
+            document.getElementById('wandering-alert-box').classList.add('hidden');
+            document.getElementById('map-patient-dot').setAttribute('cx', '350');
+            document.getElementById('map-patient-dot').setAttribute('cy', '190');
+            document.getElementById('map-patient-dot').setAttribute('fill', '#10B981');
+            document.getElementById('wear-status-badge').textContent = 'SAFE IN GEOFENCE';
+            document.getElementById('wear-status-badge').className = 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/30 px-3 py-1 rounded-full text-xs font-semibold';
+            document.getElementById('kpi-wearable').textContent = 'SAFE';
+            document.getElementById('kpi-wearable').className = 'text-3xl font-bold text-emerald-400 mt-1';
+        }
+
+        function calculateVitalsRisk() {
+            const hr = parseInt(document.getElementById('v-hr').value);
+            const spo2 = parseInt(document.getElementById('v-spo2').value);
+            let score = 0;
+            let condition = "STABLE";
+
+            if (spo2 < 90) score += 40;
+            if (hr > 100) score += 20;
+
+            if (score >= 50) condition = "CRITICAL";
+            else if (score >= 20) condition = "MODERATE";
+
+            document.getElementById('res-score').textContent = score + " / 100";
+            document.getElementById('res-condition').textContent = condition;
+        }
+
+        function sendToNurseQueue() {
+            alert("Case successfully dispatched to Nurse Approval Queue!");
+            switchTab('nurse');
+        }
+
+        function loadDemoData() {
+            alert("Demo Patient Dataset Loaded!");
+        }
+    </script>
+</body>
+</html>
